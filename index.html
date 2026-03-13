@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nómada Store, C.A. | Shop, Ride & Flip 360</title>
+    <style>
+        :root { --gold: #d4af37; --dark: #050505; --wspp: #25d366; --skate-bg: #111; }
+        body { 
+            background: var(--dark); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; overflow-x: hidden;
+            background-image: url('https://img.icons8.com/ios/500/ffffff/skull.png');
+            background-repeat: no-repeat; background-position: center 300px;
+            background-size: 35%; background-blend-mode: soft-light;
+        }
+
+        /* POP-UP BIENVENIDA */
+        #welcome-popup {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98); display: flex; align-items: center;
+            justify-content: center; z-index: 3000; transition: 0.8s;
+        }
+
+        /* PISTA DE SKATE (INTERACTIVA) */
+        #skate-track {
+            width: 100%; height: 120px; background: var(--skate-bg);
+            border-bottom: 3px solid var(--gold); position: sticky; top: 0; z-index: 1000;
+            overflow: hidden; display: flex; align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        #skater-container {
+            position: absolute; left: 50px; display: flex; align-items: center; gap: 10px;
+            transition: transform 0.2s, left 0.2s;
+        }
+        #skater {
+            font-size: 60px; filter: drop-shadow(0 0 10px var(--gold)); cursor: grab;
+            transition: transform 0.5s ease-out; /* Transición suave para el giro */
+        }
+        #skate-fire {
+            font-size: 40px; opacity: 0; transition: opacity 0.3s;
+        }
+
+        /* ANIMACIÓN DEL GIRO 360 */
+        @keyframes flip360 {
+            0% { transform: translateY(0) rotate(0deg); }
+            20% { transform: translateY(-80px) rotate(90deg); }
+            50% { transform: translateY(-100px) rotate(180deg); }
+            80% { transform: translateY(-80px) rotate(270deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+        .do-flip {
+            animation: flip360 0.8s ease-out;
+        }
+
+        /* TIENDA */
+        .header { text-align: center; padding: 20px; background: black; border-bottom: 1px solid #222; }
+        .grid-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; padding: 30px; }
+        .card { background: #111; border: 1px solid #222; border-radius: 15px; overflow: hidden; text-align: center; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .card:hover { border-color: var(--gold); transform: translateY(-5px); }
+        .img-box { width: 100%; height: 200px; background: #000; display: flex; align-items: center; justify-content: center; }
+        .img-box img { max-width: 90%; max-height: 90%; object-fit: contain; }
+        .info { padding: 15px; }
+        .info h4 { margin: 0; font-size: 1.1em; }
+        .info p { color: var(--gold); font-weight: bold; font-size: 1.3em; margin: 10px 0; }
+        .btn-add { background: var(--gold); color: black; border: none; padding: 15px; width: 100%; font-weight: bold; cursor: pointer; border-radius: 0 0 15px 15px; font-size: 1em; }
+
+        /* ADMIN */
+        .admin { background: #1a1a1a; padding: 20px; margin: 20px; border-radius: 10px; border: 1px dashed #444; text-align: center; }
+        .admin input { background: #000; border: 1px solid #333; color: white; padding: 10px; margin: 5px; width: calc(33% - 20px); border-radius: 5px; }
+        .admin button { background: white; color: black; border: none; padding: 10px 20px; font-weight: bold; cursor: pointer; border-radius: 5px; margin-top: 10px; }
+
+        /* WHATSAPP */
+        .wa-btn { position: fixed; bottom: 20px; right: 20px; background: var(--wspp); color: white; padding: 15px 30px; border-radius: 50px; text-decoration: none; font-weight: bold; z-index: 2000; box-shadow: 0 5px 25px rgba(0,0,0,0.6); display: flex; align-items: center; gap: 10px; font-size: 1.1em; }
+        .cart-count { background: white; color: var(--wspp); padding: 3px 9px; border-radius: 50%; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<div id="welcome-popup">
+    <div style="text-align:center; border: 3px solid var(--gold); padding: 50px; border-radius: 25px; background: black; box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);">
+        <h1 style="color:var(--gold); letter-spacing:5px; margin: 0 0 10px 0; font-size: 2.5em;">NÓMADA STORE, C.A.</h1>
+        <p style="font-size: 1.2em; margin-bottom: 30px;">Rodá, Comprá y Hacé un Flip</p>
+        <button onclick="iniciarTienda()" style="background:var(--gold); border:none; padding:18px 50px; font-weight:bold; cursor:pointer; border-radius:8px; font-size: 1.1em; transition: 0.3s;">ENTRAR Y PATINAR 🤟🏻</button>
+    </div>
+</div>
+
+<div class="header">
+    <h2 style="margin:0; font-size: 1.5em; letter-spacing: 2px;">NÓMADA STORE, C.A.</h2>
+    <p style="color: #666; margin: 5px 0 0 0; font-size: 0.8em;">Catálogo Oficial | Quetzales (Q)</p>
+</div>
+
+<div id="skate-track">
+    <div id="skater-container">
+        <div id="skater">🛹</div>
+        <div id="skate-fire">🔥</div>
+    </div>
+    <p style="position:absolute; right: 30px; color: #555; font-size: 0.8em; font-weight: bold;">Usa ← → para rodar | ↑ para saltar</p>
+</div>
+
+<div class="admin">
+    <h3 style="color: var(--gold); margin-top: 0;">🛠️ Panel de Inventario Nómada C.A.</h3>
+    <input type="text" id="in-img" placeholder="URL de Imagen (Ej: ImgBB)">
+    <input type="text" id="in-nom" placeholder="Nombre del Producto">
+    <input type="number" id="in-pre" placeholder="Precio Q">
+    <br>
+    <button onclick="nuevoItem()">✚ CARGAR PRODUCTO</button>
+</div>
+
+<div class="grid-productos" id="vitrina"></div>
+
+<a href="#" class="wa-btn" onclick="pedir(event)">
+    🛒 PEDIR POR WHATSAPP <span class="cart-count" id="count">0</span>
+</a>
+
+<script>
+    let miTelefono = "50238364888"; // 
+    let inventario = [];
+    let carreta = [];
+    let skaterPos = 50;
+    const pistaWidth = document.getElementById('skate-track').offsetWidth;
+
+    // --- LÓGICA DE LA PATINETA ---
+    window.addEventListener('keydown', (e) => {
+        const container = document.getElementById('skater-container');
+        const skater = document.getElementById('skater');
+        const fire = document.getElementById('skate-fire');
+
+        // Movimiento Lateral
+        if (e.key === "ArrowRight") {
+            skaterPos = Math.min(skaterPos + 15, pistaWidth - 100);
+            container.style.transform = "scaleX(1)"; // Mirar a la derecha
+        }
+        if (e.key === "ArrowLeft") {
+            skaterPos = Math.max(skaterPos - 15, 20);
+            container.style.transform = "scaleX(-1)"; // Mirar a la izquierda (voltear contenedor)
+        }
+        
+        // Ollie (Salto normal)
+        if (e.key === "ArrowUp") {
+            if (!skater.classList.contains('do-flip')) { // No saltar si está haciendo un flip
+                skater.style.transition = "0.2s ease-out";
+                skater.style.transform = "translateY(-70px)";
+                setTimeout(() => { skater.style.transform = "translateY(0)"; }, 250);
+            }
+        }
+        
+        container.style.left = skaterPos + "px";
+    });
+
+    function iniciarTienda() {
+        document.getElementById('welcome-popup').style.opacity = '0';
+        setTimeout(() => { document.getElementById('welcome-popup').style.display = 'none'; }, 800);
+    }
+
+    function nuevoItem() {
+        const img = document.getElementById('in-img').value;
+        const nom = document.getElementById('in-nom').value;
+        const pre = parseFloat(document.getElementById('in-pre').value);
+        if(img && nom && pre) {
+            inventario.push({ img, nom, pre });
+            render();
+            document.querySelectorAll('.admin input').forEach(i => i.value = "");
+        } else { alert("Llena todos los campos, porfa."); }
+    }
+
+    function render() {
+        const v = document.getElementById('vitrina');
+        v.innerHTML = "";
+        inventario.forEach((p, i) => {
+            v.innerHTML += `
+                <div class="card">
+                    <div class="img-box"><img src="${p.img}" alt="${p.nom}"></div>
+                    <div class="info">
+                        <h4>${p.nom}</h4>
+                        <p>Q ${p.pre.toFixed(2)}</p>
+                    </div>
+                    <button class="btn-add" onclick="add(${i})">AGREGAR A CARRETA</button>
+                </div>
+            `;
+        });
+    }
+
+    function add(idx) {
+        carreta.push(inventario[idx]);
+        document.getElementById('count').innerText = carreta.length;
+        
+        // --- EL FLIP 360 ÉPICO YEAH 🤟🏻 ---
+        const s = document.getElementById('skater');
+        const f = document.getElementById('skate-fire');
+        
+        if (!s.classList.contains('do-flip')) {
+            s.classList.add('do-flip');
+            f.style.opacity = '1'; // Encender fuego
+            s.innerText = "🛹✨"; // Cambiar a patineta brillante
+            
+            setTimeout(() => { 
+                s.classList.remove('do-flip');
+                f.style.opacity = '0'; // Apagar fuego
+                s.innerText = "🛹"; // Volver a patineta normal
+            }, 800); // Tiempo que dura la animación (flip360 en CSS)
+        }
+    }
+
+    function pedir(e) {
+        e.preventDefault();
+        if(carreta.length === 0) return alert("¡La carreta está vacía, bro! Agrega algo.");
+        let msg = "¡Hola Nómada Store, C.A.! 🛹🤟🏻\nQuiero hacer este pedido:\n\n";
+        let total = 0;
+        carreta.forEach((i, idx) => { msg += `${idx+1}. *${i.nom}* - Q${i.pre.toFixed(2)}\n`; total += i.pre; });
+        msg += `\n*TOTAL A PAGAR: Q${total.toFixed(2)}*`;
+        msg += "\n\n¿Me confirman disponibilidad y envío?";
+        window.open(`https://wa.me/${miTelefono}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
